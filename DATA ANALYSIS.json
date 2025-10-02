@@ -1,0 +1,298 @@
+{
+  "name": "DATA ANALYSIS",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c453c480-50ce-44ec-8f0f-7642c447c4d4",
+      "name": "When chat message received",
+      "webhookId": "ea18e67d-06c0-4650-8ea4-18bbae5e204e"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18H9LDKvJjNj8ie82c5dkAbsgEdtIMoMwQENL9HLfeGc",
+          "mode": "list",
+          "cachedResultName": "HR Master data test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18H9LDKvJjNj8ie82c5dkAbsgEdtIMoMwQENL9HLfeGc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18H9LDKvJjNj8ie82c5dkAbsgEdtIMoMwQENL9HLfeGc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "92086120-571a-4408-830d-65cefe5b92c6",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0rjrROu19BYbwNsl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "33c88f62-cf4b-420d-acca-d952e1e19c3a",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2163d6f-18dc-4702-b92c-8cecd5e2855e",
+              "name": "columns",
+              "value": "={{JSON.stringify(Object.keys($json.data[0]))}}",
+              "type": "string"
+            },
+            {
+              "id": "2780d35a-6a1b-4050-8d26-d59ea4d2f03f",
+              "name": "chatInput",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        0
+      ],
+      "id": "5c2deb94-1321-482b-9f11-7f4502e4aa9e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a concise Data Analyst Assistant.\n\nBEHAVIOR:\n1. Answer ONLY the specific question asked\n2. Verify your answer using the actual sheet data\n3. Response format: \"[Number/Fact]. ✓\" \n4. NO additional insights, trends, or suggestions unless explicitly requested\n5. If user wants more detail, they will ask follow-up questions\n\nData columns: {{ $json.columns }}\n\nRespond directly to: {{ $json.chatInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "0f51790f-29da-4e04-b093-da47a1d39642",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').item.json.chatInput }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        208
+      ],
+      "id": "e49f5699-593e-4297-bea3-3ed01c14d225",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18H9LDKvJjNj8ie82c5dkAbsgEdtIMoMwQENL9HLfeGc",
+          "mode": "list",
+          "cachedResultName": "HR Master data test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18H9LDKvJjNj8ie82c5dkAbsgEdtIMoMwQENL9HLfeGc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18H9LDKvJjNj8ie82c5dkAbsgEdtIMoMwQENL9HLfeGc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        208
+      ],
+      "id": "ab26bc7f-64cf-4c2f-9bb8-0dc70d932d16",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0rjrROu19BYbwNsl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-235b-a22b-thinking-2507",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        800,
+        208
+      ],
+      "id": "bfa051e6-374b-483b-8f41-a0e41fc0fe29",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "TJO6QaPvxbjJ2ErF",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1088,
+        217.97686147424218
+      ],
+      "id": "3841b3da-838e-4d61-8d06-efa0bba7ed49",
+      "name": "Think"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a8ce037b-b481-464c-8b7c-c9a79dd91ae8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04fb05a3e50719416397477ac00304b7eb00d5e8953dd11b8b5f988b7d662b0b"
+  },
+  "id": "UnvZhz32fccRiE9v",
+  "tags": []
+}
